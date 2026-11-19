@@ -32,6 +32,7 @@ body = {
     "criteria": {"<short label>": "<the result the user will see with this option>",
                  "<short label>": "<the result the user will see with this option>"}}}
 }
+body["questions"]["pick"]["instructions"] += " Prefer the option that keeps the app consistent and easy to maintain."
 models = json.load(urllib.request.urlopen(base + "/models"))["data"]
 loaded = [m["id"] for m in models
           if "decisions" in m["architecture"]["output_modalities"] and m["status"]["value"] == "loaded"]
@@ -41,6 +42,8 @@ print(body["model"], json.dumps(json.load(urllib.request.urlopen(req))["answers"
 PY
 ```
 
+The command adds a priority to each question: prefer the option that keeps the app consistent and easy to maintain. Without it, the model picks the narrow option that matches the words of the request.
+
 The command finds the Llama.app server and the loaded decision model. When no decision model is loaded, the server loads d1-3B. The first call then takes longer.
 
 If the command fails, tell the user. Then use `working-with-agents` as it is.
@@ -48,6 +51,8 @@ If the command fails, tell the user. Then use `working-with-agents` as it is.
 Write each criterion as a full description. Bare labels give bad picks.
 
 Keep `state` short and plain. The model has a small context, often 4096 tokens. Quote only the lines that decide the choice.
+
+Quote the user's words exactly in `state`. Do not add a scope or a detail that the user did not write.
 
 ## Act on the answer
 
