@@ -8,27 +8,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
-<!-- ===== FILL IN: deck data. Change nothing outside the two FILL IN blocks. ===== -->
+<!-- ===== FILL IN: deck data. build.py writes this block. Change nothing outside it. ===== -->
 <script type="application/json" id="deck">
 {
   "title": "Deck title",
-  "slides": [
-    { "type": "title", "title": "Deck title", "subtitle": "One line about the case" },
-    { "type": "step", "label": "given", "text": "A cart with one item", "code": "example", "focus": ["1-3"] },
-    { "type": "step", "label": "when", "text": "The user removes the item", "code": "example", "focus": [5, 6] },
-    { "type": "step", "label": "then", "text": "The total is still 120", "image": "screenshot.png", "alt": "The cart page shows a total of 120" },
-    { "type": "summary", "explain": "Two or three short sentences on what happens and why." }
-  ]
-}
-</script>
-
-<!-- ===== FILL IN: code blocks. One script per block. data-code is the id that slides use. ===== -->
-<script type="text/plain" data-code="example" data-lang="js" data-caption="cart.js">
-const cart = { items: [{ price: 120 }] };
-let total = 120;
-
-function remove(index) {
-  cart.items.splice(index, 1);
+  "subtitle": "One line about the case",
+  "turns": [
+    {
+      "given": [
+        { "text": "A cart with one item", "code": { "caption": "cart.js", "lang": "js", "text": "const cart = { items: [{ price: 120 }] };\nlet total = 120;\n…\nfunction remove(index) {\n  cart.items.splice(index, 1);\n}", "numbers": [1, 2, null, 8, 9, 10] }, "focus": ["1-2"] }
+      ],
+      "when": [
+        { "text": "The user removes the item", "code": { "caption": "cart.js", "lang": "js", "text": "const cart = { items: [{ price: 120 }] };\nlet total = 120;\n…\nfunction remove(index) {\n  cart.items.splice(index, 1);\n}", "numbers": [1, 2, null, 8, 9, 10] }, "focus": [9] }
+      ],
+      "then": [
+        { "text": "The total is still 120", "image": "screenshot.png", "alt": "The cart page shows a total of 120" },
+        { "text": "the cart is empty" }
+      ]
+    }
+  ],
+  "explain": "Two or three short sentences on what happens and why."
 }
 </script>
 <!-- ===== END FILL IN ===== -->
@@ -42,7 +41,7 @@ function remove(index) {
   --muted: #6b6b6b;
   --accent: #ff4f00;
   --rule: 3px solid var(--ink);
-  --gutter: clamp(16px, 5vw, 72px);
+  --gutter: clamp(16px, 4vw, 64px);
   --sans: "Space Grotesk", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
@@ -54,12 +53,14 @@ body {
   font-family: var(--sans);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  min-height: 100dvh;
+  height: 100dvh;
   overflow: hidden;
   cursor: pointer;
   user-select: none;
 }
-main { min-height: 0; padding: var(--gutter); display: grid; }
+/* Every slide fills the stage and never grows past it. Long content scrolls inside its own box. */
+main { min-height: 0; padding: var(--gutter); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+main > * { min-height: 0; }
 
 /* footer */
 footer {
@@ -71,50 +72,56 @@ footer {
 }
 
 /* title slide */
-.title { align-self: end; display: grid; gap: 24px; max-width: 18ch; }
-.title h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(44px, 8vw, 128px); line-height: .95; font-weight: 700; letter-spacing: -.03em; }
+.title { align-self: end; display: grid; gap: 24px; max-height: 100%; overflow: auto; }
+.title h1 { max-width: 16ch; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, min(7vw, 9dvh), 120px); line-height: .95; font-weight: 700; letter-spacing: -.03em; }
 .title p { font: 400 clamp(15px, 1.6vw, 20px)/1.4 var(--mono); border-top: var(--rule); padding-top: 16px; max-width: 48ch; }
 
 /* step slide */
 .step {
-  display: grid; gap: var(--gutter); min-height: 0;
+  display: grid; gap: var(--gutter);
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  align-items: start;
+  grid-template-rows: minmax(0, 1fr);
 }
-.step header { display: grid; gap: 20px; align-content: start; }
+.step header { display: grid; gap: 20px; align-content: start; min-height: 0; overflow: auto; }
+.turn { font: 700 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .label {
   justify-self: start;
   background: var(--accent); color: var(--ink);
   font: 700 14px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em;
   padding: 8px 12px; border: var(--rule);
 }
-.text { font-size: clamp(28px, 3.6vw, 56px); line-height: 1.05; font-weight: 700; letter-spacing: -.02em; }
-.media { min-height: 0; max-height: 100%; display: grid; }
+.text { list-style: none; padding: 0; display: grid; gap: 14px; }
+.text li { font-size: clamp(22px, 3vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -.02em; }
+.text.many li { font-size: clamp(18px, 2.2vw, 34px); }
+.text .and { color: var(--accent); }
+.media { min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 16px; }
 .media:empty { display: none; }
 
-figure { border: var(--rule); background: var(--white); min-height: 0; max-height: calc(100dvh - 2 * var(--gutter) - 60px); display: grid; grid-template-rows: auto minmax(0, 1fr); }
-figcaption { font: 700 13px/1 var(--mono); padding: 10px 14px; border-bottom: var(--rule); text-transform: uppercase; letter-spacing: .06em; }
+figure { border: var(--rule); background: var(--white); min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+figcaption { font: 700 13px/1 var(--mono); padding: 10px 14px; border-bottom: var(--rule); text-transform: uppercase; letter-spacing: .06em; overflow-wrap: anywhere; }
 figcaption:empty { display: none; }
-figure img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: top left; }
+figure img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: top left; }
 
 /* code */
-.shiki { background: var(--white) !important; margin: 0; padding: 18px 0; overflow: auto; font: 400 clamp(13px, 1.2vw, 17px)/1.6 var(--mono); counter-reset: line; }
+.shiki { background: var(--white) !important; margin: 0; padding: 18px 0; min-height: 0; overflow: auto; font: 400 clamp(12px, 1.1vw, 16px)/1.6 var(--mono); }
 .shiki code { display: block; min-width: max-content; }
 .line { display: inline-block; width: 100%; padding: 0 20px 0 0; transition: opacity 400ms ease; }
-.line::before { counter-increment: line; content: counter(line); display: inline-block; width: 3.5em; padding-right: 1.2em; text-align: right; color: var(--muted); }
+.line::before { content: attr(data-n); display: inline-block; width: 3.5em; padding-right: 1.2em; text-align: right; color: var(--muted); }
 .line.dim { opacity: .5; }
 
 /* summary slide */
-.summary { display: grid; gap: 32px; align-content: start; max-width: 70ch; }
+.summary { display: grid; gap: 28px; align-content: start; max-width: 80ch; overflow: auto; }
 .summary h2 { font: 700 14px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; border-bottom: var(--rule); padding-bottom: 12px; }
-.summary ol { list-style: none; padding: 0; display: grid; gap: 14px; }
-.summary li { display: grid; grid-template-columns: 8ch 1fr; gap: 16px; align-items: baseline; font-size: clamp(18px, 2vw, 28px); font-weight: 700; line-height: 1.2; }
-.summary li span { font: 700 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
-.summary .explain { font-size: clamp(17px, 1.6vw, 22px); line-height: 1.5; border-left: 6px solid var(--accent); padding-left: 20px; }
+.summary ol { list-style: none; padding: 0; display: grid; gap: 22px; }
+.summary .turn-row { display: grid; gap: 8px; }
+.summary .row { display: grid; grid-template-columns: 8ch 1fr; gap: 16px; align-items: baseline; font-size: clamp(16px, 1.6vw, 24px); font-weight: 700; line-height: 1.25; }
+.summary .row span { font: 700 13px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.summary .explain { font-size: clamp(16px, 1.5vw, 21px); line-height: 1.5; border-left: 6px solid var(--accent); padding-left: 20px; }
 
 @media (max-width: 760px) {
-  .step { grid-template-columns: minmax(0, 1fr); }
-  .summary li { grid-template-columns: 1fr; gap: 4px; }
+  .step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .step header { max-height: 40dvh; }
+  .summary .row { grid-template-columns: 1fr; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .line { transition: none; } }
 </style>
@@ -127,22 +134,36 @@ figure img { display: block; width: 100%; height: 100%; object-fit: contain; obj
 const deck = JSON.parse(document.getElementById('deck').textContent);
 const stage = document.getElementById('stage');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LABELS = ['given', 'when', 'then'];
+
+// One slide for the title, one for each part of each turn, one for the summary.
+const slides = [{ type: 'title' }];
+deck.turns.forEach((turn, t) => LABELS.forEach(label => slides.push({ type: 'step', turn: t, label, parts: turn[label] })));
+slides.push({ type: 'summary' });
 
 // Highlight every code block once, before the first slide shows.
 let codeToHtml = null;
 try { ({ codeToHtml } = await import('https://cdn.jsdelivr.net/npm/shiki@3.2.1/+esm')); } catch {}
 
-const code = {};
-for (const el of document.querySelectorAll('script[data-code]')) {
-  const text = el.textContent.replace(/^\n/, '').replace(/\s+$/, '');
-  const lang = el.dataset.lang || 'text';
+const keyOf = c => c.caption + '\n' + c.text;
+const highlighted = new Map();
+for (const s of slides) for (const p of s.parts ?? []) {
+  if (!p.code || highlighted.has(keyOf(p.code))) continue;
+  const c = p.code;
   let html = null;
   if (codeToHtml) {
-    try { html = await codeToHtml(text, { lang, theme: 'github-light' }); } catch {}
+    try { html = await codeToHtml(c.text, { lang: c.lang || 'text', theme: 'github-light' }); } catch {}
   }
   // Plain text when Shiki or the language is not available.
-  html ??= '<pre class="shiki"><code>' + text.split('\n').map(l => `<span class="line">${esc(l)}</span>`).join('\n') + '</code></pre>';
-  code[el.dataset.code] = { html, caption: el.dataset.caption || '' };
+  html ??= '<pre class="shiki"><code>' + c.text.split('\n').map(l => `<span class="line">${esc(l)}</span>`).join('\n') + '</code></pre>';
+  const box = document.createElement('div');
+  box.innerHTML = html;
+  // The gutter shows c.numbers when the build gives them. A null is a "…" line with no number.
+  box.querySelectorAll('.line').forEach((row, i) => {
+    const n = c.numbers ? c.numbers[i] : i + 1;
+    if (n != null) row.dataset.n = n;
+  });
+  highlighted.set(keyOf(c), box.innerHTML);
 }
 
 function focusSet(focus = []) {
@@ -156,60 +177,62 @@ function focusSet(focus = []) {
 
 function applyFocus(pre, focus) {
   const lines = focusSet(focus);
-  const all = pre.querySelectorAll('.line');
-  all.forEach((line, i) => line.classList.toggle('dim', lines.size > 0 && !lines.has(i + 1)));
-  const first = all[Math.min(...lines) - 1];
-  first?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const all = [...pre.querySelectorAll('.line')];
+  const inFocus = line => lines.has(Number(line.dataset.n));
+  all.forEach(line => line.classList.toggle('dim', lines.size > 0 && !inFocus(line)));
+  all.find(inFocus)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-let mountedCode = null;
+// The media keys of the slide on screen. The same keys on the next slide keep the blocks and move only the focus.
+let mountedMedia = null;
 
 function renderStep(s) {
   if (!stage.querySelector('.step')) {
-    stage.innerHTML = '<div class="step"><header><p class="label"></p><h2 class="text"></h2></header><div class="media"></div></div>';
-    mountedCode = null;
+    stage.innerHTML = '<div class="step"><header><p class="turn"></p><p class="label"></p><ol class="text"></ol></header><div class="media"></div></div>';
+    mountedMedia = null;
   }
+  stage.querySelector('.turn').textContent = deck.turns.length > 1 ? `Turn ${s.turn + 1} of ${deck.turns.length}` : '';
   stage.querySelector('.label').textContent = s.label;
-  stage.querySelector('.text').textContent = s.text;
+  const text = stage.querySelector('.text');
+  text.classList.toggle('many', s.parts.length > 1);
+  text.innerHTML = s.parts.map((p, i) => `<li>${i ? '<span class="and">and </span>' : ''}${esc(p.text)}</li>`).join('');
+
+  const shown = s.parts.filter(p => p.code || p.image);
+  const keys = shown.map(p => p.code ? keyOf(p.code) : 'img\n' + p.image).join('\n\n');
   const media = stage.querySelector('.media');
-
-  if (s.code) {
-    // Same code as the last slide: keep the block, move only the focus.
-    if (mountedCode !== s.code) {
-      const c = code[s.code];
-      media.innerHTML = `<figure><figcaption>${esc(s.caption ?? c.caption)}</figcaption>${c.html}</figure>`;
-      mountedCode = s.code;
-    } else {
-      media.querySelector('figcaption').textContent = s.caption ?? code[s.code].caption;
-    }
-    applyFocus(media.querySelector('.shiki'), s.focus);
-  } else {
-    mountedCode = null;
-    media.innerHTML = s.image
-      ? `<figure><figcaption>${esc(s.caption ?? '')}</figcaption><img src="${esc(s.image)}" alt="${esc(s.alt ?? '')}"></figure>`
-      : '';
+  if (keys !== mountedMedia) {
+    media.innerHTML = shown.map(p => p.code
+      ? `<figure><figcaption>${esc(p.caption ?? p.code.caption)}</figcaption>${highlighted.get(keyOf(p.code))}</figure>`
+      : `<figure><figcaption>${esc(p.caption ?? '')}</figcaption><img src="${esc(p.image)}" alt="${esc(p.alt ?? '')}"></figure>`).join('');
+    mountedMedia = keys;
   }
+  media.querySelectorAll('figure').forEach((fig, i) => {
+    const p = shown[i];
+    fig.querySelector('figcaption').textContent = p.caption ?? p.code?.caption ?? '';
+    const pre = fig.querySelector('.shiki');
+    if (pre) applyFocus(pre, p.focus);
+  });
 }
 
-function renderSummary(s) {
-  const steps = deck.slides.filter(x => x.type === 'step')
-    .map(x => `<li><span>${esc(x.label)}</span>${esc(x.text)}</li>`).join('');
-  stage.innerHTML = `<div class="summary"><h2>Summary</h2><ol>${steps}</ol><p class="explain">${esc(s.explain)}</p></div>`;
-  mountedCode = null;
+function renderSummary() {
+  const rows = deck.turns.map(turn => '<li class="turn-row">' + LABELS.map(label =>
+    `<div class="row"><span>${label}</span>${turn[label].map(p => esc(p.text)).join(' and ')}</div>`).join('') + '</li>').join('');
+  stage.innerHTML = `<div class="summary"><h2>Summary</h2><ol>${rows}</ol><p class="explain">${esc(deck.explain)}</p></div>`;
+  mountedMedia = null;
 }
 
-function renderTitle(s) {
-  stage.innerHTML = `<div class="title"><h1>${esc(s.title)}</h1>${s.subtitle ? `<p>${esc(s.subtitle)}</p>` : ''}</div>`;
-  mountedCode = null;
+function renderTitle() {
+  stage.innerHTML = `<div class="title"><h1>${esc(deck.title)}</h1>${deck.subtitle ? `<p>${esc(deck.subtitle)}</p>` : ''}</div>`;
+  mountedMedia = null;
 }
 
-const total = deck.slides.length;
+const total = slides.length;
 const pad = n => String(n).padStart(2, '0');
 let current = 0;
 
 function go(i) {
   current = Math.max(0, Math.min(total - 1, i));
-  const s = deck.slides[current];
+  const s = slides[current];
   ({ title: renderTitle, step: renderStep, summary: renderSummary })[s.type](s);
   document.getElementById('count').textContent = `${pad(current + 1)} / ${pad(total)}`;
   history.replaceState(null, '', '#' + (current + 1));
@@ -224,8 +247,8 @@ addEventListener('keydown', e => {
   if (e.key === 'Home') go(0);
   if (e.key === 'End') go(total - 1);
 });
-// Click the left third to go back, the rest to go on.
-addEventListener('click', e => go(current + (e.clientX < innerWidth / 3 ? -1 : 1)));
+// Click the left third to go back, the rest to go on. A click inside a code box only scrolls it.
+addEventListener('click', e => { if (!e.target.closest('.shiki')) go(current + (e.clientX < innerWidth / 3 ? -1 : 1)); });
 
 go((parseInt(location.hash.slice(1), 10) || 1) - 1);
 </script>

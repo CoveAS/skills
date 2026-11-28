@@ -1,18 +1,23 @@
 ---
 name: presenting-code
-description: "Makes a slide deck that presents a code case, like a bug or a behaviour, as given, when, then steps with focused code and a summary. Gives no fixes. Every deck uses the same template. Use when the user asks to present code, make slides about code, walk an audience through a case, or invokes /presenting-code."
+description: "Makes a slide deck that presents a code case, like a bug or a behaviour, as turns of given, when, then with focused code and a summary. Gives no fixes. Every deck is built from a data file with the same template. Use when the user asks to present code, make slides about code, walk an audience through a case, or invokes /presenting-code."
 ---
 Make a slide deck that presents the case. The audience draws the conclusions.
 
-## The template
+## The build
 
-Every deck uses `template.html` in the folder of this skill. The template holds the design, the code highlight and the slide controls. This keeps all decks the same.
+Each deck is a data file, `DECK.json`. The build script turns it into `DECK.html` next to it:
 
-1. Copy `template.html` to a new file for the deck.
-2. Fill in the two blocks marked `FILL IN`: the deck data and the code blocks.
-3. Change nothing else. Do not change the CSS, the JavaScript or the fonts.
+```shell
+python3 <this skill folder>/build.py --root PROJECT DECK.json [DECK.json ...]
+```
 
-If a case needs something the template cannot show, tell the user. Change the template in this skill only after the user says yes, so that all later decks get the change.
+- `--root` is the project folder. Code file paths in the data start from it.
+- The build reads the code lines from the files, so the slides show the real code and the real line numbers.
+- The build stops with a message when a file, a line range or a focus line does not exist.
+- `template.html` in this skill folder holds the design, the code highlight and the slide controls. This keeps all decks the same. Do not edit the HTML that the build writes. Change the data and build again.
+
+If a case needs something the template cannot show, tell the user. Change the template or the build in this skill only after the user says yes, so that all later decks get the change.
 
 ## Output
 
@@ -22,33 +27,60 @@ Publish each screenshot with the deck through `files`. Give its published path a
 
 ## The deck data
 
-The deck data is JSON with a `title` and a list of `slides`. There are three slide types:
+```json
+{
+  "title": "Database connect failure is not caught",
+  "subtitle": "One line about the case",
+  "turns": [
+    {
+      "given": [
+        { "text": "The MySQL server is down",
+          "code": { "file": "db_connect.php", "lines": ["1-12"] }, "focus": [9, 11] }
+      ],
+      "when": [
+        { "text": "A visitor sends a request to api/login.php",
+          "code": { "file": "api/login.php", "lines": ["1-5", "14-16"] }, "focus": [3] }
+      ],
+      "then": [
+        { "text": "The body is empty or a PHP error page" },
+        { "text": "the student sees \"The server returned an invalid response.\"",
+          "code": { "file": "js/api.js", "lines": ["14-22"] }, "focus": ["16-19"] }
+      ]
+    }
+  ],
+  "explain": "Two or three short sentences on what happens and why."
+}
+```
 
-- `title`: the first slide. Give `title` and a one-line `subtitle`.
-- `step`: one given, when or then step. Give `label`, `text` and one media: `code` or `image`.
-- `summary`: the last slide. Give `explain` only. The template lists all the steps on the slide.
+- `title` and `subtitle`: the title slide.
+- `turns`: one or more turns. Each turn has `given`, `when` and `then`, and each of them is a list of statements.
+- `explain`: the text of the summary slide.
 
-A `step` slide takes these fields:
+Each turn makes three slides: one given, one when and one then. All statements of one part show on the same slide, joined with "and". Write the second and later statements so they read well after "and".
 
-- `label`: `given`, `when` or `then`.
+A statement takes these fields:
+
 - `text`: the statement, in one short line.
-- `code`: the id of a code block. Add `focus` as a list of line numbers and ranges, for example `[3, "7-9"]`.
-- `image`: the path of a screenshot. Add `alt`, a short text of what the screenshot shows.
-- `caption`: optional. It replaces the caption of the code block.
+- `code`: optional. See "Code".
+- `focus`: optional, with `code`. A list of file line numbers and ranges, for example `[3, "7-9"]`.
+- `image`: optional, the path of a screenshot. Add `alt`, a short text of what the screenshot shows.
+- `caption`: optional. It replaces the caption of the code or the image.
 
-## Code blocks
+Give each statement one media at most. A slide shows the media of all its statements, one box under the other, so keep to one or two boxes on a slide.
 
-Put each code block in its own `<script type="text/plain">` tag. Give `data-code` as the id, `data-lang` as the Shiki language and `data-caption` as the file path.
+## Code
 
-Show the content of a variable or data as a code block too. Use `data-lang="json"` and give the variable name as the caption.
+Point at code in a file with `file` and `lines`. Give one range for each part, in order, for example `["1", "40-52", "59-70"]`. The build puts a `…` line between the parts, removes the shared indent and gives the file line numbers. The caption is the file path. Give `lang` only when the file extension does not tell the language.
 
-Show only the lines the audience needs. Cut the rest and mark the cut with a line that holds only `…`.
+Show only the lines the audience needs. Start PHP code with line 1 (`<?php`) where you can, so that the highlight works.
 
-The template dims the lines outside `focus` to 50%. When the next slide shows the same code block, the template keeps the block and fades only the focus. To use this, give the next slide the same `code` id.
+Show command output or the content of a variable as literal text: `{ "caption": "git ls-files", "lang": "text", "text": "..." }`. Use the real output. The lines count from 1.
+
+The template dims the lines outside `focus` to 50%. When the next slide shows the same code with the same caption, the template keeps the box and moves only the focus.
 
 ## Story
 
-Tell each case as short "given, when, then" steps. Use more than one step with the same label when the case needs it.
+Tell each case as one or more turns of given, when, then. Turns never mix. A case with two scenarios has two turns.
 
 - Given: the start state.
 - When: the action.
@@ -60,7 +92,7 @@ Ask the user for the screenshots. Take a screenshot yourself only after the user
 
 ## Summary
 
-End the deck on the summary slide. In `explain`, write two or three short sentences that tell what happens and why.
+The template lists all turns on the last slide. In `explain`, write two or three short sentences that tell what happens and why.
 
 Do not add a conclusion slide or a slide with next steps.
 
