@@ -1,6 +1,6 @@
 # cove skills
 
-This repo is a Claude Code plugin. Each folder under `skills/` holds one skill, as a single `SKILL.md`.
+This repo is a Claude Code plugin. Each folder under `skills/` holds one skill, with one `SKILL.md`.
 
 ## Naming
 
@@ -16,7 +16,9 @@ Keep the name to one act. Split the skill when the name needs an "and".
 
 ## The file
 
-Every skill is one `SKILL.md` with frontmatter and a body.
+Every skill has one `SKILL.md` with frontmatter and a body.
+
+A skill can also hold files that its `SKILL.md` uses, such as a template. Keep the instructions in `SKILL.md`.
 
 The frontmatter holds `name` and `description`. Nothing else.
 
