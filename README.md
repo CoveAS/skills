@@ -36,6 +36,7 @@ Most skills start when you invoke them, for example `/working`.
 | `dumping-session` | Captures the essence of a session: the files, the problems, the decisions and the next step. |
 | `outlining` | Asks one question per turn until the task is clear, then writes the outline. |
 | `planning` | Turns an agreed specification into numbered implementation steps. |
+| `presenting-code` | Makes a slide deck that presents a code case as given, when, then steps. Gives no fixes. |
 | `scoping-projects` | Interviews you into a mission statement, a style guide and build phases. |
 | `sniffing` | Names the worst code smells in code you point at, as a keyword list. |
 | `specifying` | Fills a fixed list of items, then writes the agreement you sign off before any code. |
